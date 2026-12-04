@@ -1,0 +1,13 @@
+.git/
+.vercel/
+.pitch-build/
+docs/
+manuscript/
+pitch-deck/
+pitch-deck-corrected/
+pitch-deck-enrollment/
+supabase/
+tmp/
+Enrollment_Role_Flowcharts.drawio
+Enrollment_System_Architecture.drawio
+README.md

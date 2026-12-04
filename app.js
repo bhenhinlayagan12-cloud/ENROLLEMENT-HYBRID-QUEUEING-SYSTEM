@@ -18,7 +18,9 @@ const dialogConfirm = document.getElementById("dialog-confirm");
 const supabaseSettings = window.ENROLL_SUPABASE_CONFIG || {};
 const cloudMode = Boolean(supabaseSettings.url || supabaseSettings.publishableKey);
 const supabaseClient = supabaseSettings.url && supabaseSettings.publishableKey && window.supabase?.createClient
-  ? window.supabase.createClient(supabaseSettings.url, supabaseSettings.publishableKey)
+  ? window.supabase.createClient(supabaseSettings.url, supabaseSettings.publishableKey, {
+    auth: { storage: window.sessionStorage, persistSession: true }
+  })
   : null;
 let remoteStatus = cloudMode ? "loading" : "demo";
 let remoteError = "";
@@ -92,7 +94,7 @@ function seedState() {
     createdAt: minutesAgo(5 + index * 3), calledAt: null, serviceStartedAt: null, completedAt: null
   }));
   return {
-    session: { name: "Enrollment — Morning Session", status: "ACTIVE", station: "Step 1 — Teacher Station", startedAt: minutesAgo(120) },
+    session: { name: "Enrollment — Morning Session", status: "ACTIVE", station: "Table 1 — Document Checking", startedAt: minutesAgo(120) },
     tickets,
     rooms: [...new Set(Object.values(demoRoomMappings))],
     nextQueueOrder: 26,
@@ -116,7 +118,7 @@ function loadState() {
         return parsed;
       }
     }
-  } catch (error) { console.warn("Could not read the saved demo queue.", error); }
+  } catch { console.warn("Could not read the saved demo queue."); }
   return seedState();
 }
 
@@ -144,7 +146,7 @@ if (!cloudMode && !localStorage.getItem(STORAGE_KEY)) persistState(false);
 function persistState(shouldRender = true) {
   if (!cloudMode) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (error) { console.warn("Could not save the demo queue.", error); }
+    catch { console.warn("Could not save the demo queue."); }
   }
   if (shouldRender) render();
 }
@@ -204,11 +206,13 @@ async function loadRemoteState() {
 }
 
 async function refreshRemoteState(shouldRender = true) {
+  const previousState = JSON.stringify(state);
+  const previousStatus = remoteStatus;
   try {
     await loadRemoteState();
     remoteStatus = "ready";
     remoteError = "";
-    if (shouldRender) render();
+    if (shouldRender && (previousStatus !== "ready" || JSON.stringify(state) !== previousState)) render();
   } catch (error) {
     remoteStatus = "error";
     remoteError = backendErrorMessage(error);
@@ -278,11 +282,13 @@ async function runRemoteAction(action, ticketId = null, payload = {}) {
   if (remoteActionPending) return false;
   remoteActionPending = true;
   try {
-    const { error } = await supabaseClient.rpc("staff_queue_action", {
-      p_action: action,
-      p_ticket_id: ticketId || null,
-      p_payload: payload
-    });
+    const { error } = action === "clear_previous_tickets"
+      ? await supabaseClient.rpc("clear_current_session_tickets")
+      : await supabaseClient.rpc("staff_queue_action", {
+        p_action: action,
+        p_ticket_id: ticketId || null,
+        p_payload: payload
+      });
     if (error) throw error;
     await refreshRemoteState(false);
     render();
@@ -647,7 +653,7 @@ function sessionCard() {
 }
 
 function activityLine(event) {
-  const labels = { TICKET_CALLED: "called to the teacher", TICKET_COMPLETED: "completed service", TEACHER_MEETING_COMPLETED: "completed the teacher meeting", BRIGADA_COMPLETED: "confirmed Brigada before Step 1", ROOM_ASSIGNED: "was routed to a track room", STEP2_TICKET_CALLED: `called to ${event.roomLabel || "the Step 2 teacher"}`, STEP2_TICKET_COMPLETED: "finished the Step 2 meeting", STEP2_TICKET_SKIPPED: "marked as a Step 2 no-show", TICKET_SKIPPED: "marked as no-show", TICKET_RECALLED: "recalled to the station", TICKET_CREATED: "joined the Step 1 queue", SERVICE_STARTED: "service started" };
+  const labels = { TICKET_CALLED: "called to the teacher", TICKET_COMPLETED: "completed service", TEACHER_MEETING_COMPLETED: "completed the teacher meeting", BRIGADA_COMPLETED: "confirmed Brigada before Step 1", ROOM_ASSIGNED: "was routed to a track room", STEP2_TICKET_CALLED: `called to ${event.roomLabel || "the Step 2 teacher"}`, STEP2_TICKET_COMPLETED: "finished the Step 2 meeting", STEP2_TICKET_SKIPPED: "marked as a Step 2 no-show", TICKET_SKIPPED: "marked as no-show", TICKET_RECALLED: "recalled to the station", TICKET_CREATED: "joined the Step 1 queue", SERVICE_STARTED: "service started", TICKETS_CLEARED: "previous tickets were cleared" };
   const glyph = ["TICKET_COMPLETED", "TEACHER_MEETING_COMPLETED", "BRIGADA_COMPLETED", "ROOM_ASSIGNED", "STEP2_TICKET_COMPLETED"].includes(event.type) ? "check" : event.type === "TICKET_CREATED" ? "add" : ["TICKET_SKIPPED", "STEP2_TICKET_SKIPPED"].includes(event.type) ? "skip" : "bell";
   return `<div class="activity-item"><span class="activity-dot">${icon(glyph)}</span><div class="activity-copy"><strong>${esc(event.ticketCode || "Session")} ${labels[event.type] || "updated"}</strong><span>${timeLabel(event.createdAt)}</span></div><span class="activity-time">${relativeTime(event.createdAt)}</span></div>`;
 }
@@ -828,6 +834,13 @@ function roomQueueView() {
   return shell(content, "room-queue");
 }
 
+function checkingCounterLabel() {
+  const configured = String(state.session.station || "").trim();
+  return /\b(?:table|counter|desk)\s*(?:no\.?\s*)?#?\d+/i.test(configured)
+    ? configured
+    : "Table 1 — Document Checking";
+}
+
 function displayView() {
   const step2 = currentView() === "display-step2";
   const step = step2 ? 2 : 1;
@@ -835,25 +848,35 @@ function displayView() {
   const roomQueue = step2 ? step2QueueForRoom(activeRoom) : [];
   const currentStep2Ticket = roomQueue.find((item) => ["CALLED", "IN_SERVICE"].includes(item.step2Status));
   const nextStep2Ticket = roomQueue.find((item) => item.step2Status === "WAITING");
+  const nextTickets = step2 ? [] : teacherReadyTickets().slice(0, 5);
   const roomLabel = step2 ? activeRoom : "";
   const displayCode = step2 ? currentStep2Ticket?.publicCode || "" : ticket?.publicCode || "";
   const hasDisplayItem = step2 ? Boolean(currentStep2Ticket) : Boolean(ticket);
   const recent = state.events.find((event) => step2 ? event.type === "STEP2_TICKET_CALLED" && event.roomLabel === activeRoom : event.type === "TICKET_CALLED") || null;
   const message = step2
     ? hasDisplayItem ? `Ticket ${esc(displayCode)}, the teacher is ready for you in ${esc(roomLabel)}.` : nextStep2Ticket ? `Next ticket ${esc(nextStep2Ticket.publicCode)}. Please wait for your number to be called.` : `No tickets are waiting in ${esc(roomLabel)}.`
-    : ticket?.status === "CALLED" ? `Ticket ${esc(ticket.publicCode)}, please proceed to ${esc(state.session.station)}.` : ticket ? `Ticket ${esc(ticket.publicCode)} is at the teacher meeting.` : "No one waiting — the Step 1 queue is clear.";
-  const displayLabel = step2 ? hasDisplayItem ? "Now being helped" : "Waiting for your ticket" : "Please proceed to the teacher station";
-  const stationLabel = step2 ? `Step 2 · ${activeRoom}` : state.session.station;
-  const countLabel = step2 ? `${roomQueue.filter((item) => item.step2Status === "WAITING").length} waiting in this room` : `${teacherReadyTickets().length} ready for Step 1`;
+    : ticket?.status === "CALLED" ? `Please proceed to ${esc(checkingCounterLabel())} for document checking.` : ticket ? `You are being helped at ${esc(checkingCounterLabel())}.` : "The teacher station is ready for the next student.";
+  const displayLabel = step2 ? hasDisplayItem ? "Now being helped" : "Waiting for your ticket" : ticket ? ticket.status === "IN_SERVICE" ? "Now serving" : "Please proceed to the counter" : "Now serving";
+  const stationLabel = step2 ? `Step 2 · ${activeRoom}` : checkingCounterLabel();
+  const countLabel = step2 ? `${roomQueue.filter((item) => item.step2Status === "WAITING").length} waiting in this room` : `${teacherReadyTickets().length} ready for document checking`;
   const switchAction = step2 ? "open-step1-display" : "open-step2-display";
   const switchLabel = step2 ? "Step 1 display" : "Step 2 display";
-  return `<div class="display-page ${step2 ? "display-step-two" : ""} ${hasDisplayItem ? "" : "display-empty"}"><header class="display-header"><div class="display-brand"><span class="brand-mark">${icon("sparkle")}</span><span>ENROLL · PUBLIC DISPLAY</span></div><div class="display-header-actions"><button class="button" data-action="toggle-speech" aria-pressed="${displaySpeechEnabled}">${icon(displaySpeechEnabled ? "speaker" : "mute")}<span>${displaySpeechEnabled ? "Announcements on" : "Enable announcements"}</span></button><button class="button" data-action="${switchAction}">${icon("display")}<span>${switchLabel}</span></button><button class="button" data-action="fullscreen">${icon("expand")}<span>Full screen</span></button><button class="button" data-action="back-dashboard">${icon("dashboard")}<span>Staff view</span></button></div></header><main class="display-main"><div class="display-overline">${icon("broadcast")} Step ${step} · ${step2 ? `${esc(activeRoom)} room queue` : "Teacher queue"}</div><h1>${step2 ? hasDisplayItem ? "Now serving" : "Room queue" : "Now serving"}</h1><p class="display-station">${esc(stationLabel)} <span aria-hidden="true">·</span> ${esc(state.session.name)}</p><section class="display-ticket-card" aria-live="polite"><span class="display-label">${displayLabel}</span><span class="display-code ${hasDisplayItem ? "updated" : ""}" id="display-code">${hasDisplayItem ? esc(displayCode) : ""}</span>${step2 && hasDisplayItem ? `<strong class="display-room-label">${esc(roomLabel)}</strong>` : ""}<p class="display-message" id="display-message">${message}</p><div class="display-meta"><span>${icon("pin")} ${esc(stationLabel)}</span><span>${icon("users")} ${countLabel}</span></div></section></main><footer class="display-bottom"><span class="display-connection">${cloudMode ? "Live shared queue connected" : "This browser demo is connected"}</span><span>Last called ${recent ? `<strong>${esc(recent.ticketCode)} · ${timeLabel(recent.createdAt)}</strong>` : "—"}</span></footer></div>`;
+  const ticketCard = `<section class="display-ticket-card ${hasDisplayItem ? "" : "display-ticket-empty"}" aria-live="polite"><span class="display-label">${displayLabel}</span><span class="display-code ${hasDisplayItem ? "updated" : ""}" id="display-code">${hasDisplayItem ? esc(displayCode) : "—"}</span>${step2 && hasDisplayItem ? `<strong class="display-room-label">${esc(roomLabel)}</strong>` : ""}<p class="display-message" id="display-message">${message}</p><div class="display-counter-callout"><span>${step2 ? "SERVICE LOCATION" : "DOCUMENT-CHECK COUNTER"}</span><strong>${esc(stationLabel)}</strong></div><div class="display-meta"><span>${icon("users")} ${countLabel}</span></div></section>`;
+  const header = `<header class="display-header"><div class="display-brand"><span class="brand-mark">${icon("sparkle")}</span><span>ENROLL · PUBLIC DISPLAY</span></div><div class="display-header-actions"><button class="button" data-action="toggle-speech" aria-pressed="${displaySpeechEnabled}">${icon(displaySpeechEnabled ? "speaker" : "mute")}<span>${displaySpeechEnabled ? "Announcements on" : "Enable announcements"}</span></button><button class="button" data-action="${switchAction}">${icon("display")}<span>${switchLabel}</span></button><button class="button" data-action="fullscreen">${icon("expand")}<span>Full screen</span></button><button class="button" data-action="back-dashboard">${icon("dashboard")}<span>Staff view</span></button></div></header>`;
+  const footer = `<footer class="display-bottom"><span class="display-connection">${cloudMode ? "Live shared queue connected" : "This browser demo is connected"}</span><span>Last called ${recent ? `<strong>${esc(recent.ticketCode)} · ${timeLabel(recent.createdAt)}</strong>` : "—"}</span></footer>`;
+  if (step2) return `<div class="display-page display-step-two">${header}<main class="display-main display-main-step-two"><div class="display-main-heading"><div class="display-overline">${icon("broadcast")} Step 2 · ${esc(activeRoom)} room queue</div><h1>${hasDisplayItem ? "Now serving" : "Room queue"}</h1><p class="display-station">${esc(state.session.name)}</p></div>${ticketCard}</main>${footer}</div>`;
+  const nextList = nextTickets.length
+    ? nextTickets.map((item, index) => `<li class="display-next-item ${index === 0 ? "display-next-first" : ""}"><span class="display-next-order">${String(item.queueOrder).padStart(3, "0")}</span><strong>${esc(item.publicCode)}</strong><span class="display-next-status">${index === 0 ? "NEXT UP" : "WAITING"}</span></li>`).join("")
+    : `<li class="display-next-empty">No tickets waiting for document checking.</li>`;
+  const video = `<section class="display-video-panel"><div class="display-panel-heading"><div><span class="display-panel-kicker">WHILE YOU WAIT</span><h2>Take a quick laugh</h2></div>${icon("play")}</div><div class="display-video-frame"><iframe src="https://www.youtube.com/embed/IEiB2ScAhP8?playlist=N6hexsoic6o,tyZaASit4Ko&loop=1&rel=0&origin=${encodeURIComponent(window.location.origin)}" title="Just For Laughs Gags prank videos" loading="lazy" referrerpolicy="origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p>Enjoy prank videos from Just For Laughs Gags while you wait.</p></section>`;
+  return `<div class="display-page display-step-one">${header}<main class="display-main display-main-step-one"><div class="display-main-heading"><div class="display-overline">${icon("broadcast")} Step 1 · Document checking queue</div><h1>Now serving</h1><p class="display-station">${esc(state.session.name)}</p></div><div class="display-panels"><section class="display-next-panel" aria-label="Next tickets"><div class="display-panel-heading"><div><span class="display-panel-kicker">QUEUE PREVIEW</span><h2>Next up</h2></div><span class="display-next-count">${teacherReadyTickets().length}</span></div><p class="display-panel-copy">Ready for document checking</p><ol class="display-next-list">${nextList}</ol></section>${ticketCard}${video}</div></main>${footer}</div>`;
 }
-
 function setupView() {
   const isActive = state.session.status === "ACTIVE";
   const isPaused = state.session.status === "PAUSED";
-  const content = `<div class="page-heading"><div><p class="eyebrow">Manage enrollment</p><h1>Session setup</h1><p class="page-subtitle">Configure today’s session and service counter.</p></div><div class="heading-actions"><span class="session-indicator ${activeSessionClass()}">${sessionStatusLabel()}</span></div></div><div class="setup-wrap"><form class="view-card setup-form" id="setup-form"><h2>Session details</h2><p>These details are shown on student tickets and the two public displays.</p><div class="form-group"><label for="session-name">Session name</label><input id="session-name" name="sessionName" maxlength="60" value="${esc(state.session.name)}" required /><span class="form-help">A short label students can recognize.</span></div><div class="form-group"><label for="station-name">Step 1 station label</label><input id="station-name" name="stationName" maxlength="60" value="${esc(state.session.station)}" required /><span class="form-help">For example: Step 1 — Teacher Station.</span></div><div class="form-actions"><button class="button button-primary" type="submit">${icon("save")}Save changes</button><button class="button button-secondary" type="button" data-nav="dashboard">Back to queue</button></div></form><aside class="view-card setup-info"><h2>Session controls</h2><p>${isActive ? "Pause ticket requests while keeping the queue and current service intact." : isPaused ? "Resume ticket requests when the enrollment desk is ready." : "This session is closed. You can still review the queue history."}</p><div class="session-controls">${isActive ? `<button class="button button-secondary" data-action="pause-session">${icon("pause")}Pause ticket requests</button>` : isPaused ? `<button class="button button-primary" data-action="resume-session">${icon("play")}Resume ticket requests</button>` : `<button class="button button-secondary" disabled>${icon("close")}Session closed</button>`}<button class="button button-secondary" data-action="open-step1-display">${icon("display")}Open Step 1 display</button><button class="button button-secondary" data-action="open-step2-display">${icon("display")}Open Step 2 display</button>${state.session.status !== "CLOSED" ? `<button class="button button-quiet" data-action="confirm-close">${icon("close")}Close session</button>` : ""}</div><div class="setup-note">${cloudMode ? "Session settings are shared through Supabase and protected by staff sign-in." : "This local demo saves changes in this browser only. Staff sign-in, persistent database storage, and server-side permissions must be connected before real enrollment data is used."}</div></aside></div>`;
+  const hasActiveService = Boolean(currentTicket()) || state.tickets.some((ticket) => ticket.status === "COMPLETED" && ticket.step2Status === "IN_SERVICE");
+  const clearTicketHelp = isActive ? "Pause ticket requests before clearing previous tickets." : hasActiveService ? "Finish the student currently being served before clearing tickets." : state.tickets.length ? "Clearing removes all tickets and their ticket activity." : "There are no previous tickets to clear.";
+  const content = `<div class="page-heading"><div><p class="eyebrow">Manage enrollment</p><h1>Session setup</h1><p class="page-subtitle">Configure today’s session and service counter.</p></div><div class="heading-actions"><span class="session-indicator ${activeSessionClass()}">${sessionStatusLabel()}</span></div></div><div class="setup-wrap"><form class="view-card setup-form" id="setup-form"><h2>Session details</h2><p>These details are shown on student tickets and the two public displays.</p><div class="form-group"><label for="session-name">Session name</label><input id="session-name" name="sessionName" maxlength="60" value="${esc(state.session.name)}" required /><span class="form-help">A short label students can recognize.</span></div><div class="form-group"><label for="station-name">Document-checking counter label</label><input id="station-name" name="stationName" maxlength="60" value="${esc(state.session.station)}" required /><span class="form-help">Set the table or counter students should go to, such as Table 1 — Document Checking.</span></div><div class="form-actions"><button class="button button-primary" type="submit">${icon("save")}Save changes</button><button class="button button-secondary" type="button" data-nav="dashboard">Back to queue</button></div></form><aside class="view-card setup-info"><h2>Session controls</h2><p>${isActive ? "Pause ticket requests while keeping the queue and current service intact. Pause first before clearing previous tickets." : isPaused ? "Resume ticket requests when the enrollment desk is ready. You can clear previous tickets while paused." : "Open this session to accept ticket requests again while keeping its queue history."}</p><div class="session-controls">${isActive ? `<button class="button button-secondary" data-action="pause-session">${icon("pause")}Pause ticket requests</button>` : isPaused ? `<button class="button button-primary" data-action="resume-session">${icon("play")}Resume ticket requests</button>` : `<button class="button button-primary" data-action="open-session">${icon("play")}Open session</button>`}<button class="button button-secondary" data-action="open-step1-display">${icon("display")}Open Step 1 display</button><button class="button button-secondary" data-action="open-step2-display">${icon("display")}Open Step 2 display</button><button class="button button-danger" data-action="confirm-clear-tickets" ${isActive || hasActiveService || !state.tickets.length ? "disabled" : ""}>${icon("close")}Clear previous tickets</button>${state.session.status !== "CLOSED" ? `<button class="button button-quiet" data-action="confirm-close">${icon("close")}Close session</button>` : ""}</div><p class="form-help">${clearTicketHelp}</p><div class="setup-note">${cloudMode ? "Session settings are shared through Supabase and protected by staff sign-in." : "This local demo saves changes in this browser only. Staff sign-in, persistent database storage, and server-side permissions must be connected before real enrollment data is used."}</div></aside></div>`;
   return shell(content, "setup");
 }
 
@@ -917,7 +940,18 @@ function render() {
     bindCloudGateEvents();
     return;
   }
-  app.innerHTML = view === "dashboard" ? dashboardView() : view === "ticket" ? ticketView() : publicDisplay ? displayView() : view === "room-queue" ? roomQueueView() : view === "admin" ? adminView() : setupView();
+  const nextMarkup = view === "dashboard" ? dashboardView() : view === "ticket" ? ticketView() : publicDisplay ? displayView() : view === "room-queue" ? roomQueueView() : view === "admin" ? adminView() : setupView();
+  if (view === "display" && app.querySelector(".display-video-panel")) {
+    const nextView = document.createElement("template");
+    nextView.innerHTML = nextMarkup;
+    for (const selector of [".display-header", ".display-main-heading", ".display-next-panel", ".display-ticket-card", ".display-bottom"]) {
+      const currentPart = app.querySelector(selector);
+      const nextPart = nextView.content.querySelector(selector);
+      if (currentPart && nextPart) currentPart.replaceWith(nextPart);
+    }
+  } else {
+    app.innerHTML = nextMarkup;
+  }
   bindViewEvents(view);
   if (publicDisplay) observeAnnouncement(activeDisplayStep);
 }
@@ -1070,6 +1104,23 @@ function skipCurrent() {
   }
   persistState();
   showToast(next ? `${ticket.publicCode} marked no-show. ${next.publicCode} is next.` : `${ticket.publicCode} marked no-show.`);
+}
+
+function clearPreviousTickets() {
+  if (state.session.status === "ACTIVE") return showToast("Pause ticket requests before clearing previous tickets.", "error");
+  const hasStep2InService = state.tickets.some((ticket) => ticket.status === "COMPLETED" && ticket.step2Status === "IN_SERVICE");
+  if (currentTicket() || hasStep2InService) return showToast("Finish the student currently being served before clearing tickets.", "error");
+  if (!state.tickets.length) return showToast("There are no previous tickets to clear.");
+  if (cloudMode) return runRemoteAction("clear_previous_tickets").then((ok) => {
+    if (ok) showToast("Previous tickets and their ticket history were cleared.");
+  });
+  state.tickets = [];
+  state.currentTicketId = null;
+  state.nextQueueOrder = 1;
+  state.events = state.events.filter((event) => !event.ticketCode);
+  recordEvent("TICKETS_CLEARED", "");
+  persistState();
+  showToast("Previous tickets and their ticket history were cleared.");
 }
 
 function setSessionStatus(status) {
@@ -1270,7 +1321,9 @@ function handleAction(action, ticketId = "") {
     case "confirm-skip": askForConfirmation({ title: "Skip this ticket?", copy: "This will mark the current ticket as a no-show, keep it in the event history, and call the next student if someone is waiting.", confirmLabel: "Skip & call next", action: skipCurrent }); break;
     case "pause-session": setSessionStatus("PAUSED"); break;
     case "resume-session": setSessionStatus("ACTIVE"); break;
-    case "confirm-close": askForConfirmation({ title: "Close this session?", copy: "Students will no longer be able to request tickets. You can still review the queue, but this session can’t be reopened in the demo.", confirmLabel: "Close session", action: () => setSessionStatus("CLOSED") }); break;
+    case "open-session": setSessionStatus("ACTIVE"); break;
+    case "confirm-clear-tickets": askForConfirmation({ title: "Clear previous tickets?", copy: "This permanently removes every ticket in this session and its ticket activity. Session status records will remain. Pause ticket requests first, and finish any student currently being served.", confirmLabel: "Clear previous tickets", action: clearPreviousTickets }); break;
+    case "confirm-close": askForConfirmation({ title: "Close this session?", copy: "Students will no longer be able to request tickets. You can review the queue and reopen this session later in Session setup.", confirmLabel: "Close session", action: () => setSessionStatus("CLOSED") }); break;
     case "open-display":
     case "open-step1-display": openPublicDisplay(1); break;
     case "open-step2-display": openPublicDisplay(2); break;

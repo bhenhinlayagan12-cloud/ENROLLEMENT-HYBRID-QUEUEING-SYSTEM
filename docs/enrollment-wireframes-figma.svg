@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2220" viewBox="0 0 2400 2220">
 <title>Enrollment Queue — Low-fidelity sketch wireframes</title>
-<desc>Hand-drawn, black-line sketch wireframes for student, staff, public display, and admin screens.</desc>
+<desc>Hand-drawn, black-line sketch wireframes for student, staff, separate Step 1 and Step 2 public displays, and admin screens.</desc>
 <rect width="100%" height="100%" fill="#fbf9f4"/>
 <text x="56" y="62" font-family="Segoe Print, Comic Sans MS, cursive" font-size="16" font-weight="600" fill="#6c615b">01. ENROLLMENT QUEUE</text>
 <text x="56" y="111" font-family="Segoe Print, Comic Sans MS, cursive" font-size="36" font-weight="700" fill="#342d2a">LOW-FIDELITY APP WIREFRAMES</text>
-<text x="57" y="142" font-family="Segoe Print, Comic Sans MS, cursive" font-size="15" fill="#6c615b">Rough screen layouts · student / parent · staff · administrator · public display</text>
+<text x="57" y="142" font-family="Segoe Print, Comic Sans MS, cursive" font-size="15" fill="#6c615b">Rough screen layouts · student / parent · staff · administrator · Step 1 + Step 2 public displays</text>
 
 <g id="U-01" data-name="U-01 Preparation requirements" transform="translate(45,160)">
 <text x="28" y="30" font-family="Segoe Print, Comic Sans MS, cursive" font-size="14" font-weight="700" fill="#342d2a">U-01</text>
@@ -143,18 +143,15 @@
 <path d="M98,130 Q206.0,129.7 314,132" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
 <text x="100" y="160" font-family="Segoe Print, Comic Sans MS, cursive" font-size="32" font-weight="700" fill="#342d2a">A - 014</text>
 <path d="M100,170 Q206.0,167.7 312,168" fill="none" stroke="#342d2a" stroke-width="2.2" stroke-linecap="round"/>
-<text x="101" y="195" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="700" fill="#342d2a">WAITING FOR TEACHER</text>
+<text x="101" y="195" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="700" fill="#342d2a">STEP 1 · TEACHER MEETING</text>
 <path d="M107,208 Q100,206 102,213 L101,243 Q102,251 107,249 L308,248 Q316,249 314,243 L313,213 Q315,207 308,208 Z" fill="none" stroke="#342d2a" stroke-width="1.8" stroke-linejoin="round"/>
-<text x="113" y="232" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="600" fill="#342d2a">Step 1 · Teacher meeting</text>
-<text x="101" y="276" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="600" fill="#342d2a">Requirements</text>
+<text x="113" y="232" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="600" fill="#342d2a">Waiting for teacher</text>
+<text x="101" y="276" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="600" fill="#342d2a">Step 1 sub-requirement</text>
 <path d="M106,287 Q102,285 104,289 L103,301 Q104,306 106,304 L118,303 Q123,304 121,301 L120,289 Q122,286 118,287 Z" fill="none" stroke="#342d2a" stroke-width="1.8" stroke-linejoin="round"/>
-<path d="M106,295 l5,5 l9,-12" fill="none" stroke="#342d2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="130" y="301" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Documents</text>
-<path d="M106,316 Q102,314 104,318 L103,330 Q104,335 106,333 L118,332 Q123,333 121,330 L120,318 Q122,315 118,316 Z" fill="none" stroke="#342d2a" stroke-width="1.8" stroke-linejoin="round"/>
-<path d="M106,324 l5,5 l9,-12" fill="none" stroke="#342d2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="130" y="330" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Orientation</text>
-<path d="M106,345 Q102,343 104,347 L103,359 Q104,364 106,362 L118,361 Q123,362 121,359 L120,347 Q122,344 118,345 Z" fill="none" stroke="#342d2a" stroke-width="1.8" stroke-linejoin="round"/>
-<text x="130" y="359" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Brigada</text>
+<text x="130" y="301" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Brigada slip · required</text>
+<text x="101" y="345" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="700" fill="#342d2a">STEP 2 · TRACK ROOM</text>
+<path d="M106,356 Q102,354 104,358 L103,370 Q104,375 106,373 L118,372 Q123,373 121,370 L120,358 Q122,355 118,356 Z" fill="none" stroke="#342d2a" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="130" y="370" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Room shown after assignment</text>
 <text x="101" y="404" font-family="Segoe Print, Comic Sans MS, cursive" font-size="10" font-weight="500" fill="#6c615b">Wait here until your number is called</text>
 </g>
 <g id="U-07" data-name="U-07 Requests paused / closed" transform="translate(1215,675)">
@@ -176,43 +173,43 @@
 <path d="M109,351 Q100,349 102,358 L101,376 Q102,386 109,384 L307,383 Q317,384 315,376 L314,358 Q316,350 307,351 Z" fill="none" stroke="#342d2a" stroke-width="2" stroke-linejoin="round"/>
 <text x="113" y="372.78" font-family="Segoe Print, Comic Sans MS, cursive" font-size="13" font-weight="600" fill="#342d2a">Try again later</text>
 </g>
-<g id="U-08" data-name="U-08 Now serving display" transform="translate(1800,675)">
+<g id="U-08" data-name="U-08 Step 1 teacher display" transform="translate(1800,675)">
 <text x="28" y="30" font-family="Segoe Print, Comic Sans MS, cursive" font-size="14" font-weight="700" fill="#342d2a">U-08</text>
-<text x="80" y="31" font-family="Segoe Print, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#342d2a">Now serving display</text>
+<text x="80" y="31" font-family="Segoe Print, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#342d2a">Step 1 teacher display</text>
 <path d="M28,42 Q271.5,41.2 515,43" fill="none" stroke="#342d2a" stroke-width="1.6" stroke-linecap="round"/>
 <path d="M103,56 Q75,54 77,82 L76,413 Q77,442 103,440 L319,439 Q348,440 346,413 L345,82 Q347,55 319,56 Z" fill="#fffefa" stroke="#342d2a" stroke-width="3" stroke-linejoin="round"/>
 <path d="M166,69 Q210.0,67.7 254,69" fill="none" stroke="#342d2a" stroke-width="2" stroke-linecap="round"/>
 <text x="91" y="84" font-family="Segoe Print, Comic Sans MS, cursive" font-size="9" font-weight="600" fill="#342d2a">9:41</text>
 <text x="294" y="84" font-family="Segoe Print, Comic Sans MS, cursive" font-size="10" font-weight="600" fill="#342d2a">•••</text>
 <path d="M90,94 Q211.0,92.7 332,94" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
-<text x="98" y="122" font-family="Segoe Print, Comic Sans MS, cursive" font-size="17" font-weight="700" fill="#342d2a">Now serving</text>
+<text x="98" y="122" font-family="Segoe Print, Comic Sans MS, cursive" font-size="17" font-weight="700" fill="#342d2a">Step 1 display</text>
 <path d="M98,130 Q206.0,129.7 314,132" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
 <text x="101" y="160" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="700" fill="#342d2a">PLEASE GO TO</text>
 <text x="101" y="214" font-family="Segoe Print, Comic Sans MS, cursive" font-size="37" font-weight="700" fill="#342d2a">A - 014</text>
 <path d="M100,223 Q207.0,220.2 314,220" fill="none" stroke="#342d2a" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M109,248 Q100,246 102,255 L101,302 Q102,312 109,310 L307,309 Q317,310 315,302 L314,255 Q316,247 307,248 Z" fill="none" stroke="#342d2a" stroke-width="2" stroke-linejoin="round"/>
 <text x="116" y="273" font-family="Segoe Print, Comic Sans MS, cursive" font-size="14" font-weight="600" fill="#342d2a">Teacher station</text>
-<text x="116" y="295" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Room 3</text>
+<text x="116" y="295" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Step 1</text>
 <text x="101" y="344" font-family="Segoe Print, Comic Sans MS, cursive" font-size="12" font-weight="500" fill="#342d2a">Please come forward</text>
 </g>
-<g id="U-09" data-name="U-09 Queue clear display" transform="translate(45,1190)">
+<g id="U-09" data-name="U-09 Step 2 room display" transform="translate(45,1190)">
 <text x="28" y="30" font-family="Segoe Print, Comic Sans MS, cursive" font-size="14" font-weight="700" fill="#342d2a">U-09</text>
-<text x="80" y="31" font-family="Segoe Print, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#342d2a">Queue clear display</text>
+<text x="80" y="31" font-family="Segoe Print, Comic Sans MS, cursive" font-size="19" font-weight="700" fill="#342d2a">Step 2 room display</text>
 <path d="M28,42 Q271.5,41.2 515,43" fill="none" stroke="#342d2a" stroke-width="1.6" stroke-linecap="round"/>
 <path d="M103,56 Q75,54 77,82 L76,413 Q77,442 103,440 L319,439 Q348,440 346,413 L345,82 Q347,55 319,56 Z" fill="#fffefa" stroke="#342d2a" stroke-width="3" stroke-linejoin="round"/>
 <path d="M166,69 Q210.0,67.7 254,69" fill="none" stroke="#342d2a" stroke-width="2" stroke-linecap="round"/>
 <text x="91" y="84" font-family="Segoe Print, Comic Sans MS, cursive" font-size="9" font-weight="600" fill="#342d2a">9:41</text>
 <text x="294" y="84" font-family="Segoe Print, Comic Sans MS, cursive" font-size="10" font-weight="600" fill="#342d2a">•••</text>
 <path d="M90,94 Q211.0,92.7 332,94" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
-<text x="98" y="122" font-family="Segoe Print, Comic Sans MS, cursive" font-size="17" font-weight="700" fill="#342d2a">Queue display</text>
+<text x="98" y="122" font-family="Segoe Print, Comic Sans MS, cursive" font-size="17" font-weight="700" fill="#342d2a">Step 2 room display</text>
 <path d="M98,130 Q206.0,129.7 314,132" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M147,156 Q139,154 141,162 L140,243 Q141,252 147,250 L271,249 Q280,250 278,243 L277,162 Q279,155 271,156 Z" fill="none" stroke="#342d2a" stroke-width="2" stroke-linejoin="round"/>
-<path d="M144,160 Q206.24,197.75 274,245 M273,160 Q209.0,202.5 145,245" fill="none" stroke="#342d2a" stroke-width="2" stroke-linecap="round"/>
-<text x="150" y="240" font-family="Segoe Print, Comic Sans MS, cursive" font-size="10" font-weight="600" fill="#6c615b">SCHOOL LOGO</text>
-<text x="107" y="290" font-family="Segoe Print, Comic Sans MS, cursive" font-size="13" font-weight="600" fill="#342d2a">No ticket is being called</text>
-<text x="107" y="315" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="400" fill="#6c615b">Please wait for your number</text>
-<path d="M109,343 Q209.0,342.2 309,344" fill="none" stroke="#342d2a" stroke-width="1.5" stroke-linecap="round"/>
-<text x="111" y="367" font-family="Segoe Print, Comic Sans MS, cursive" font-size="10" font-weight="400" fill="#6c615b">Staff will call the next student</text>
+<text x="101" y="160" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="700" fill="#342d2a">ROOM ASSIGNED</text>
+<text x="101" y="214" font-family="Segoe Print, Comic Sans MS, cursive" font-size="37" font-weight="700" fill="#342d2a">A - 014</text>
+<path d="M100,223 Q207.0,220.2 314,220" fill="none" stroke="#342d2a" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M109,248 Q100,246 102,255 L101,302 Q102,312 109,310 L307,309 Q317,310 315,302 L314,255 Q316,247 307,248 Z" fill="none" stroke="#342d2a" stroke-width="2" stroke-linejoin="round"/>
+<text x="116" y="273" font-family="Segoe Print, Comic Sans MS, cursive" font-size="16" font-weight="700" fill="#342d2a">Room 204</text>
+<text x="116" y="295" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="500" fill="#342d2a">Enrollment room</text>
+<text x="101" y="344" font-family="Segoe Print, Comic Sans MS, cursive" font-size="11" font-weight="500" fill="#342d2a">Please proceed to your room</text>
 </g>
 <g id="S-01" data-name="S-01 Staff sign-in" transform="translate(630,1190)">
 <text x="28" y="30" font-family="Segoe Print, Comic Sans MS, cursive" font-size="14" font-weight="700" fill="#342d2a">S-01</text>

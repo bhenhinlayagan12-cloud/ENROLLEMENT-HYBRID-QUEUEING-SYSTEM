@@ -153,13 +153,13 @@ def u06():
     phone_title("Your ticket")
     txt(100, 160, "A - 014", 32, 700)
     line(100, 170, 312, 168, 2.2)
-    txt(101, 195, "WAITING FOR TEACHER", 11, 700)
+    txt(101, 195, "STEP 1 · TEACHER MEETING", 11, 700)
     box(101, 207, 213, 42, radius=6, width=1.8)
-    txt(113, 232, "Step 1 · Teacher meeting", 12, 600)
-    txt(101, 276, "Requirements", 12, 600)
-    checkrow(103, 301, "Documents", True)
-    checkrow(103, 330, "Orientation", True)
-    checkrow(103, 359, "Brigada", False)
+    txt(113, 232, "Waiting for teacher", 12, 600)
+    txt(101, 276, "Step 1 sub-requirement", 12, 600)
+    checkrow(103, 301, "Brigada slip · required", False)
+    txt(101, 345, "STEP 2 · TRACK ROOM", 11, 700)
+    checkrow(103, 370, "Room shown after assignment", False)
     txt(101, 404, "Wait here until your number is called", 10, 500, SOFT)
 
 
@@ -172,23 +172,25 @@ def u07():
 
 
 def u08():
-    phone_title("Now serving")
+    phone_title("Step 1 display")
     txt(101, 160, "PLEASE GO TO", 11, 700)
     txt(101, 214, "A - 014", 37, 700)
     line(100, 223, 314, 220, 2.5)
     box(101, 247, 214, 63, radius=8, width=2)
     txt(116, 273, "Teacher station", 14, 600)
-    txt(116, 295, "Room 3", 12, 500)
+    txt(116, 295, "Step 1", 12, 500)
     txt(101, 344, "Please come forward", 12, 500)
 
 
 def u09():
-    phone_title("Queue display")
-    xbox(140, 155, 138, 95, "SCHOOL LOGO")
-    txt(107, 290, "No ticket is being called", 13, 600)
-    txt(107, 315, "Please wait for your number", 11, 400, SOFT)
-    line(109, 343, 309, 344, 1.5)
-    txt(111, 367, "Staff will call the next student", 10, 400, SOFT)
+    phone_title("Step 2 room display")
+    txt(101, 160, "ROOM ASSIGNED", 11, 700)
+    txt(101, 214, "A - 014", 37, 700)
+    line(100, 223, 314, 220, 2.5)
+    box(101, 247, 214, 63, radius=8, width=2)
+    txt(116, 273, "Room 204", 16, 700)
+    txt(116, 295, "Enrollment room", 11, 500)
+    txt(101, 344, "Please proceed to your room", 11, 500)
 
 
 def s01():
@@ -290,11 +292,11 @@ def x03():
 
 add(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <title>Enrollment Queue — Low-fidelity sketch wireframes</title>
-<desc>Hand-drawn, black-line sketch wireframes for student, staff, public display, and admin screens.</desc>
+<desc>Hand-drawn, black-line sketch wireframes for student, staff, separate Step 1 and Step 2 public displays, and admin screens.</desc>
 <rect width="100%" height="100%" fill="{PAPER}"/>
 <text x="56" y="62" font-family="{FONT}" font-size="16" font-weight="600" fill="{SOFT}">01. ENROLLMENT QUEUE</text>
 <text x="56" y="111" font-family="{FONT}" font-size="36" font-weight="700" fill="{INK}">LOW-FIDELITY APP WIREFRAMES</text>
-<text x="57" y="142" font-family="{FONT}" font-size="15" fill="{SOFT}">Rough screen layouts · student / parent · staff · administrator · public display</text>
+<text x="57" y="142" font-family="{FONT}" font-size="15" fill="{SOFT}">Rough screen layouts · student / parent · staff · administrator · Step 1 + Step 2 public displays</text>
 ''')
 
 draw_screen("U-01", "Preparation requirements", "phone", u01)
@@ -304,8 +306,8 @@ draw_screen("U-04", "Track selection", "phone", u04)
 draw_screen("U-05", "Review and request ticket", "phone", u05)
 draw_screen("U-06", "Ticket and progress", "phone", u06)
 draw_screen("U-07", "Requests paused / closed", "phone", u07)
-draw_screen("U-08", "Now serving display", "phone", u08)
-draw_screen("U-09", "Queue clear display", "phone", u09)
+draw_screen("U-08", "Step 1 teacher display", "phone", u08)
+draw_screen("U-09", "Step 2 room display", "phone", u09)
 draw_screen("S-01", "Staff sign-in", "desktop", s01)
 draw_screen("S-02", "Staff queue dashboard", "desktop", s02)
 draw_screen("A-01", "Admin console", "desktop", a01)

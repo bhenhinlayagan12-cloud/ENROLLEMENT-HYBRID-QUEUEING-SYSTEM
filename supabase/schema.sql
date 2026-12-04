@@ -161,7 +161,7 @@ alter table public.ticket_issue_rate_limits enable row level security;
 revoke all on public.ticket_issue_rate_limits from public, anon, authenticated;
 
 insert into public.enrollment_sessions (name, station, status, is_current)
-select 'Enrollment — Morning Session', 'Step 1 — Teacher Station', 'ACTIVE', true
+select 'Enrollment — Morning Session', 'Table 1 — Document Checking', 'ACTIVE', true
 where not exists (select 1 from public.enrollment_sessions where is_current);
 
 create or replace function public.has_staff_access()
@@ -172,8 +172,10 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.staff_roles
-    where user_id = auth.uid()
+    select 1
+    from public.staff_roles r
+    join auth.users u on u.id = r.user_id
+    where r.user_id = auth.uid() and u.email_confirmed_at is not null
   );
 $$;
 
@@ -184,7 +186,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select role from public.staff_roles where user_id = auth.uid();
+  select r.role
+  from public.staff_roles r
+  join auth.users u on u.id = r.user_id
+  where r.user_id = auth.uid() and u.email_confirmed_at is not null;
 $$;
 
 create or replace function public.has_admin_access()
@@ -195,8 +200,10 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.staff_roles
-    where user_id = auth.uid() and role = 'admin'
+    select 1
+    from public.staff_roles r
+    join auth.users u on u.id = r.user_id
+    where r.user_id = auth.uid() and r.role = 'admin' and u.email_confirmed_at is not null
   );
 $$;
 
@@ -653,6 +660,45 @@ begin
 end;
 $$;
 
+create or replace function public.clear_current_session_tickets()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_session public.enrollment_sessions%rowtype;
+  v_ticket_count integer;
+begin
+  if not public.has_admin_access() then
+    raise exception 'Administrator access is required to clear session tickets.' using errcode = '42501';
+  end if;
+
+  select * into v_session from public.enrollment_sessions where is_current for update;
+  if not found then raise exception 'There is no active enrollment session.' using errcode = 'P0001'; end if;
+  if v_session.status = 'ACTIVE' then
+    raise exception 'Pause ticket requests before clearing previous tickets.' using errcode = 'P0001';
+  end if;
+  if exists (
+    select 1 from public.queue_tickets
+    where session_id = v_session.id
+      and (status in ('CALLED', 'IN_SERVICE') or (status = 'COMPLETED' and step2_status = 'IN_SERVICE'))
+  ) then
+    raise exception 'Finish the student currently being served before clearing tickets.' using errcode = 'P0001';
+  end if;
+
+  select count(*) into v_ticket_count from public.queue_tickets where session_id = v_session.id;
+  delete from public.queue_events
+    where session_id = v_session.id
+      and ticket_id in (select id from public.queue_tickets where session_id = v_session.id);
+  delete from public.queue_tickets where session_id = v_session.id;
+  insert into public.queue_events (session_id, event_type)
+    values (v_session.id, 'TICKETS_CLEARED');
+
+  return jsonb_build_object('ok', true, 'cleared_count', v_ticket_count);
+end;
+$$;
+
 create or replace function public.route_completed_ticket_to_step2(p_ticket_id uuid)
 returns jsonb
 language plpgsql
@@ -705,10 +751,12 @@ $$;
 
 revoke all on function public.issue_enrollment_ticket(text, text, text, boolean, boolean, boolean, text) from public;
 revoke all on function public.staff_queue_action(text, uuid, jsonb) from public;
+revoke all on function public.clear_current_session_tickets() from public;
 revoke all on function public.step2_room_action(text, text) from public;
 revoke all on function public.route_completed_ticket_to_step2(uuid) from public;
 grant execute on function public.issue_enrollment_ticket(text, text, text, boolean, boolean, boolean, text) to anon, authenticated;
 grant execute on function public.staff_queue_action(text, uuid, jsonb) to authenticated;
+grant execute on function public.clear_current_session_tickets() to authenticated;
 grant execute on function public.step2_room_action(text, text) to authenticated;
 grant execute on function public.route_completed_ticket_to_step2(uuid) to authenticated;
 notify pgrst, 'reload schema';

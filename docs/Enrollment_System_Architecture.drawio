@@ -104,19 +104,19 @@
         <mxCell id="step-staff" value="Staff&lt;br&gt;Enrollment desk" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#CCFBF1;strokeColor=#0F766E;fontColor=#134E4A;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="35" y="585" width="250" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="step-ui" value="Staff post-meeting panel&lt;br&gt;Brigada + room assignment" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#CCFBF1;strokeColor=#0F766E;fontColor=#134E4A;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="step-ui" value="Staff post-meeting panel&lt;br&gt;Brigada completion + automatic track-room routing" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#CCFBF1;strokeColor=#0F766E;fontColor=#134E4A;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="305" y="585" width="340" height="100" as="geometry" />
         </mxCell>
         <mxCell id="step-api" value="Supabase Auth + staff role&lt;br&gt;staff_queue_action RPC" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#DBEAFE;strokeColor=#2563EB;fontColor=#172554;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="680" y="575" width="390" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="after-steps" value="Step 1: record Brigada slip&lt;br&gt;Step 2: assign mapped room&lt;br&gt;Eligible order enforced" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#CCFBF1;strokeColor=#0F766E;fontColor=#134E4A;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="after-steps" value="Step 1: record Brigada slip&lt;br&gt;Step 2: student goes to mapped track room&lt;br&gt;Teacher assigns classroom there" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#CCFBF1;strokeColor=#0F766E;fontColor=#134E4A;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="1135" y="575" width="340" height="120" as="geometry" />
         </mxCell>
         <mxCell id="step-db" value="queue_tickets + queue_events&lt;br&gt;track_room_mappings" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#E0F2FE;strokeColor=#0284C7;fontColor=#082F49;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="1510" y="585" width="340" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="step2-display" value="Step 2 public display&lt;br&gt;Ticket code + assigned room" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#14532D;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="step2-display" value="Step 2 public display&lt;br&gt;Ticket code + mapped track room" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=8;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#14532D;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="1890" y="585" width="250" height="100" as="geometry" />
         </mxCell>
         <mxCell id="a12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=1.6;fontColor=#334155;fontSize=12;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="step-staff" target="step-ui">
